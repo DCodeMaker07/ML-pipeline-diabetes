@@ -1,0 +1,13 @@
+{
+  "best": "RF+weight",
+  "auprc_refit_check": 0.694316438396448,
+  "auprc_reported": 0.694316438396448,
+  "best_params": {
+    "max_depth": 4,
+    "min_samples_leaf": 5
+  },
+  "versions": {
+    "shap": "0.54.1",
+    "scikit_learn": "1.9.1"
+  }
+}
