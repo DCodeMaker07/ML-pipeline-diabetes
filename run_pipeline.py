@@ -46,17 +46,17 @@ def make_pipe(algo, strat):
     if algo == "RF":
         clf = RandomForestClassifier(n_estimators=300, random_state=SEED, n_jobs=1,
                                      class_weight="balanced" if strat == "weight" else None)
-        grid = {"clf__max_depth": [4, 8, None], "clf__min_samples_leaf": [1, 5]}
+        grid = {"clf__max_depth": [2, 3, 4, 6, 8, None], "clf__min_samples_leaf": [1, 5]}
     elif algo == "XGBoost":
         cls = XGBBalanced if strat == "weight" else XGBClassifier
         clf = cls(n_estimators=200, random_state=SEED, n_jobs=1, eval_metric="logloss",
                   tree_method="hist")
-        grid = {"clf__max_depth": [2, 3, 4], "clf__learning_rate": [0.05, 0.1]}
+        grid = {"clf__max_depth": [2, 3, 4, 6, 8], "clf__learning_rate": [0.01, 0.03, 0.05, 0.1]}
     else:
         clf = LGBMClassifier(n_estimators=200, random_state=SEED, n_jobs=1, verbose=-1,
                              deterministic=True, force_row_wise=True,
                              class_weight="balanced" if strat == "weight" else None)
-        grid = {"clf__num_leaves": [4, 8, 16], "clf__learning_rate": [0.05, 0.1]}
+        grid = {"clf__num_leaves": [4, 8, 16, 31], "clf__learning_rate": [0.01, 0.03, 0.05, 0.1]}
     steps.append(("clf", clf))
     return Pipeline(steps), grid
 
@@ -122,7 +122,7 @@ def main():
         splits = splits[:2]
     tasks = [(a, s, k, tr, te) for k, (tr, te) in enumerate(splits) for a in ALGOS for s in STRATS]
     print(f"{len(tasks)} ajustes externos; {len(splits)} pliegues", flush=True)
-    rows = Parallel(n_jobs=2, verbose=5)(
+    rows = Parallel(n_jobs=-1, verbose=5)(
         delayed(outer_task)(a, s, k, tr, te, Xtr, ytr) for (a, s, k, tr, te) in tasks)
     cv = pd.DataFrame(rows).sort_values(["config", "fold"])
     cv.to_csv(os.path.join(OUT, "cv_folds_smoke.csv" if SMOKE else "cv_folds.csv"), index=False)
@@ -138,7 +138,7 @@ def main():
         fn = int(((pred == 0) & (yte.values == 1)).sum()); tp = int(((pred == 1) & (yte.values == 1)).sum())
         return dict(algo=a, strat=s, config=f"{a}+{s}", **m, tn=tn, fp=fp, fn=fn, tp=tp,
                     best_params=json.dumps({k.replace("clf__", ""): v for k, v in gs.best_params_.items()}, default=str))
-    test_rows = Parallel(n_jobs=2)(delayed(test_task)(a, s) for a in ALGOS for s in STRATS)
+    test_rows = Parallel(n_jobs=-1)(delayed(test_task)(a, s) for a in ALGOS for s in STRATS)
     pd.DataFrame(test_rows).to_csv(os.path.join(OUT, "test_results_smoke.csv" if SMOKE else "test_results.csv"), index=False)
     info["elapsed_s"] = round(time.time() - t0)
     json.dump(info, open(os.path.join(OUT, "env_smoke.json" if SMOKE else "env.json"), "w"), indent=2, default=str)
