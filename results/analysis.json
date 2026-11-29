@@ -1,10 +1,10 @@
 {
-  "best": "RF+weight",
-  "auprc_refit_check": 0.694316438396448,
-  "auprc_reported": 0.694316438396448,
+  "best": "LightGBM+none",
+  "auprc_refit_check": 0.6614163774362617,
+  "auprc_reported": 0.6614163774362617,
   "best_params": {
-    "max_depth": 4,
-    "min_samples_leaf": 5
+    "learning_rate": 0.03,
+    "num_leaves": 4
   },
   "versions": {
     "shap": "0.54.1",
