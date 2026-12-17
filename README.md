@@ -61,8 +61,6 @@ La semilla es 42 en todo el flujo. Con las mismas versiones, los resultados son 
 | `env.json` | Versiones, semilla y tiempo de ejecución |
 | `X_*.csv`, `y_*.csv` | Particiones de entrenamiento y prueba |
 
-Para redactar resultados, ver `NOTAS_PARA_RESULTADOS.md`.
-
 ## Uso responsable
 
 Con fines de investigación. El modelo no debe usarse en decisiones clínicas.
